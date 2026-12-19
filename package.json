@@ -1,0 +1,1 @@
+{"name":"casamilano-crm","private":true,"type":"module","scripts":{"test":"node --test tests/supabase.test.mjs"}}
