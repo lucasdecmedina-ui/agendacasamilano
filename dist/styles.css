@@ -38,3 +38,22 @@
 
 
 [data-theme=dark] .s-new{background:#304451;color:#bcd6e6}[data-theme=dark] .s-negotiating{background:#493d26;color:#f0d292}
+
+
+/* Lista de clientes: informação de interesse em primeiro plano, sem rolagem lateral. */
+.client-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:17px;align-items:stretch}
+.client-info-card{display:flex;flex-direction:column;gap:15px;min-width:0;background:var(--card);padding:17px;border:1px solid var(--edge);border-radius:11px;box-shadow:var(--shadow)}
+.client-info-card.priority-card{border-left:3px solid #cbaa62}
+.client-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:9px;flex-wrap:wrap}
+.client-card-top .client-name{min-width:0;text-align:left;flex:1}.client-card-top .client-name strong{font-size:16px;max-width:none}.client-card-top .client-avatar{width:40px;height:40px;font-size:15px}.client-card-top .client-name small{white-space:nowrap}
+.client-card-status{display:flex;align-items:flex-end;flex-direction:column;gap:4px}.client-card-status .status{white-space:normal;text-align:left}.client-card-status .important-badge{margin:0}
+.interest-panel{background:#f0f2e9;border:1px solid #e0e6d7;border-left:3px solid #78946b;border-radius:9px;padding:13px 14px;min-width:0;text-align:left}
+.interest-kicker{display:block;font-size:12px;font-weight:700;color:#597254;margin-bottom:6px}.interest-value{font-size:17px;font-weight:700;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}.interest-order{font-weight:600;font-size:13px;line-height:1.4;margin-top:9px;color:var(--muted)}
+.client-card-meta{display:grid;grid-template-columns:1fr 1fr;gap:12px}.client-card-meta div{min-width:0}.client-card-meta span{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}.client-card-meta strong{font-size:14px;overflow-wrap:anywhere}
+.client-card-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:auto}.client-card-actions .button{flex:1;white-space:normal;min-height:39px}.client-card-actions .icon-button{width:39px;height:39px}.client-card-actions .wa span{display:inline}
+.client-attention{font-size:13px;color:#815812;line-height:1.45;overflow-wrap:anywhere}.client-info-card .paid-inline{margin-top:0}
+.dialog-body>.interest-panel{margin:18px 0 6px}.dialog-body>.interest-panel .interest-value{font-size:19px}.table-interest{font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.client-product{min-width:170px;max-width:320px}
+.kanban-interest{padding:10px 11px;border-radius:7px;border:1px solid #e0e6d7;background:#f0f2e9;color:var(--ink);margin:8px 0}.kanban-interest span{font-size:11px;color:#597254;font-weight:700;display:block;margin-bottom:5px}.kanban-interest strong{display:block;font-size:14px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+[data-theme=dark] .interest-panel,[data-theme=dark] .kanban-interest{background:#2b4031;border-color:#465c46;border-left-color:#9cb78f}[data-theme=dark] .interest-kicker,[data-theme=dark] .kanban-interest span{color:#b7d5ad}[data-theme=dark] .client-attention{color:#edca88}
+@media(max-width:1180px){.client-cards{grid-template-columns:1fr}.client-info-card{padding:16px}.client-card-top{flex-wrap:nowrap}}
+@media(max-width:700px){.client-cards{padding:10px;gap:10px}.client-info-card{padding:13px;gap:12px}.client-card-top{flex-wrap:wrap}.client-card-status{align-items:flex-start;flex-direction:row;flex-wrap:wrap}.client-card-top .client-name{min-width:160px}.interest-value{font-size:16px}.client-card-actions .button{min-width:100px}.client-card-meta strong{font-size:13px}.dialog-body>.interest-panel .interest-value{font-size:18px}}
