@@ -32,3 +32,9 @@ O projeto usa a URL do Supabase dedicado **Casa Milano CRM** e uma chave publish
 - `supabase/schema.sql` contém a definição inicial de tabelas, índices, permissões e políticas.
 - `npm test` valida o adaptador com uma API simulada. Para desenvolvimento local, sirva `dist` com um servidor estático.
 
+
+## Atualização de dezembro de 2026
+
+- Os antigos status Cliente novo e Em negociação são exibidos como Aguardando cliente. Pedido fechado usa a caixa Pagamento recebido para alternar entre pendente e pago. Não convertido / Follow-up organiza clientes para recontato.
+- A aba Importantes é uma visão dos clientes com `important=true` e motivo opcional; não duplica registros. A preferência de tema claro/escuro é local ao navegador.
+- Para migrar uma instalação anterior, aplique somente `supabase/migrations/20261219_client_priority_and_followup.sql`; a versão nova do esquema inicial é destinada a projetos vazios.

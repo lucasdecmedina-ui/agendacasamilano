@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {normalizeStatus,normalizeClient,isOrder,paymentStatus,LocalClientRepository} from '../dist/repository.js';
 import {supabaseConfig} from '../dist/supabase-config.js';
 import {SupabaseSession,SupabaseClientRepository,saveConfig,removeConfig,readConfig} from '../dist/supabase.js';
 const memory=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)}};
@@ -38,4 +39,21 @@ test('vendedor não pode importar backups nem escolher outro responsável',async
 test('conta autenticada sem vínculo não entra no CRM',async()=>{
  globalThis.fetch=async(url)=>url.includes('/token?')?response({access_token:'a',refresh_token:'r',expires_in:3600,user:{id:'nobody'}}):response([]);
  const a=new SupabaseSession(config);await assert.rejects(()=>a.signIn('nobody@example.invalid','fake'),/sem acesso/);assert.equal(a.session,null)
+});
+
+
+test('etapas antigas são preservadas como aguardando cliente; pagamento muda a sublista',()=>{
+ assert.equal(normalizeStatus('negotiating'),'new');assert.equal(normalizeStatus('new'),'new');assert.equal(normalizeStatus('followup'),'followup');
+ assert.equal(paymentStatus(false),'pending');assert.equal(paymentStatus(true),'completed');assert.equal(isOrder('pending'),true);assert.equal(isOrder('completed'),true);assert.equal(isOrder('followup'),false);
+ assert.equal(normalizeClient({status:'negotiating'}).important,false);
+});
+test('marcação de importante e motivo são compartilhados, sem afetar etapa ou permissão',async()=>{
+ const a={member:admin,team:[seller]};const repo=new SupabaseClientRepository(a);
+ const c=repo.toClient({...fixture,important:true,attention_note:'Atenção especial'});
+ assert.equal(c.status,'new');assert.equal(c.important,true);assert.equal(c.attentionNote,'Atenção especial');
+ const p=repo.payload({...c,status:paymentStatus(true),orderNumber:'42'});
+ assert.equal(p.status,'completed');assert.equal(p.important,true);assert.equal(p.attention_note,'Atenção especial');assert.equal(p.order_number,'42');
+ assert.equal(repo.payload({...c,important:false}).important,false);
+ const local=new LocalClientRepository();await local.replace([{...c,status:'negotiating'}]);let [saved]=await local.list();assert.equal(saved.status,'new');assert.equal(saved.important,true);
+ await local.upsert({...saved,status:'followup',important:false});[saved]=await local.list();assert.equal(saved.status,'followup');assert.equal(saved.important,false);assert.equal(saved.attentionNote,'Atenção especial');
 });

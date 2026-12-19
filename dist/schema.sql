@@ -25,7 +25,9 @@ create table public.crm_clients (
  phone text not null check(phone ~ '^55[1-9][0-9]{9,10}$'),
  interest text check(length(interest) <= 150),
  order_number text check(length(order_number) <= 60),
- status text not null default 'new' check(status in ('new','negotiating','pending','completed')),
+ status text not null default 'new' check(status in ('new','negotiating','pending','completed','followup')),
+ important boolean not null default false,
+ attention_note text check(length(attention_note) <= 250),
  seller_id uuid,
  followup_date date,
  followup_time time,
@@ -38,12 +40,13 @@ create table public.crm_clients (
  unique(organization_id,phone),
  foreign key(organization_id,seller_id) references public.crm_members(organization_id,user_id),
  check(status not in ('pending','completed') or nullif(trim(order_number),'') is not null),
- check(status not in ('new','negotiating') or nullif(trim(interest),'') is not null),
+ check(status not in ('new','negotiating','followup') or nullif(trim(interest),'') is not null),
  check(followup_time is null or followup_date is not null)
 );
 create index crm_members_user_idx on public.crm_members(user_id);
 create index crm_clients_followup_idx on public.crm_clients(organization_id,followup_date);
 create index crm_clients_status_idx on public.crm_clients(organization_id,status);
+create index crm_clients_important_idx on public.crm_clients(organization_id) where important;
 create index crm_clients_seller_idx on public.crm_clients(organization_id,seller_id);
 
 -- Helpers em schema não exposto; permissões obtidas da tabela de membros, nunca do formulário/JWT editável.
@@ -61,8 +64,8 @@ alter table public.crm_members enable row level security;
 alter table public.crm_clients enable row level security;
 revoke all on public.crm_organizations,public.crm_members,public.crm_clients from public,anon,authenticated;
 grant select on public.crm_organizations,public.crm_members,public.crm_clients to authenticated;
-grant insert (id,organization_id,name,phone,interest,order_number,status,seller_id,followup_date,followup_time,reason,notes,last_contact_at) on public.crm_clients to authenticated;
-grant update (name,phone,interest,order_number,status,seller_id,followup_date,followup_time,reason,notes,last_contact_at) on public.crm_clients to authenticated;
+grant insert (id,organization_id,name,phone,interest,order_number,status,important,attention_note,seller_id,followup_date,followup_time,reason,notes,last_contact_at) on public.crm_clients to authenticated;
+grant update (name,phone,interest,order_number,status,important,attention_note,seller_id,followup_date,followup_time,reason,notes,last_contact_at) on public.crm_clients to authenticated;
 grant delete on public.crm_clients to authenticated;
 create policy crm_org_read on public.crm_organizations for select to authenticated using(crm_private.is_member(id));
 create policy crm_members_read on public.crm_members for select to authenticated using(crm_private.is_member(organization_id));

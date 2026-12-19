@@ -12,6 +12,7 @@
  <nav aria-label="Navegação principal">
   <button class="nav-item active" data-view="inicio"><i data-icon="grid"></i>Visão geral</button>
   <button class="nav-item" data-view="clientes"><i data-icon="users"></i>Clientes <span class="nav-count" id="nav-count"></span></button>
+  <button class="nav-item" data-view="importantes"><i data-icon="star"></i>Importantes <span class="nav-count important-count" id="nav-important"></span></button>
   <button class="nav-item" data-view="agenda"><i data-icon="calendar"></i>Agenda <span class="nav-count due-count" id="nav-due"></span></button>
   <button class="nav-item" data-view="funil"><i data-icon="columns"></i>Funil de vendas</button>
  </nav>
@@ -30,10 +31,13 @@
   <div class="field-grid">
    <label>Nome do cliente *<input name="name" placeholder="Ex.: Maria Silva" maxlength="100" required autocomplete="off"></label>
    <label>WhatsApp *<input name="phone" placeholder="(13) 99999-9999" required type="tel" inputmode="tel" maxlength="24"></label>
-   <label>Status *<select name="status" required><option value="new">Cliente novo</option><option value="negotiating">Em negociação</option><option value="pending">Pagamento pendente</option><option value="completed">Pedido finalizado</option></select></label>
+   <label>Status *<select name="status" required><option value="new">Aguardando cliente</option><option value="closed">Pedido fechado</option><option value="followup">Não convertido / Follow-up</option></select></label>
    <label>Vendedor responsável<select name="seller"><option value="">Não atribuído</option><option>Lucas</option><option>Priscila</option><option>Jéssica</option><option>Outro</option></select></label>
    <label class="full" id="interest-label">Móveis de interesse <span class="field-hint" id="interest-hint"></span><textarea name="interest" placeholder="Ex.: Sofá retrátil de 3 lugares, 2,50 m, cor bege. Mesa de jantar de 6 lugares." maxlength="150" rows="3"></textarea></label>
    <label class="full" id="order-label" hidden>Número do pedido <input name="orderNumber" placeholder="Ex.: 1820" maxlength="60"></label>
+   <label class="check-row payment-check full" id="payment-label" hidden><input type="checkbox" name="paid"><span><strong>Pagamento recebido</strong><small id="payment-hint">Pagamento pendente · laranja</small></span></label>
+   <label class="check-row important-check full"><input type="checkbox" name="important"><span><strong>Cliente importante</strong><small>Adicionar à lista Importantes, sem alterar o status.</small></span></label>
+   <label class="full" id="attention-label" hidden>Motivo da atenção especial<input name="attentionNote" maxlength="250" placeholder="Ex.: Precisa de retorno urgente ou acompanhamento especial"></label>
   </div>
   <div class="form-divider"><i data-icon="calendar"></i> Próximo contato</div>
   <div class="field-grid">
@@ -52,4 +56,3 @@
 <dialog id="confirm" aria-labelledby="confirm-title"><div class="dialog-head"><h2 id="confirm-title">Confirmar exclusão</h2><button type="button" class="icon-button" data-close="confirm" aria-label="Fechar"><i data-icon="x"></i></button></div><div class="dialog-body"><p id="confirm-text"></p></div><div class="dialog-footer"><button class="button secondary" data-close="confirm">Cancelar</button><button class="button danger" id="confirm-delete">Excluir cliente</button></div></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 </body></html>
-
