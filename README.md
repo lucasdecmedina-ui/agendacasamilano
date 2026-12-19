@@ -38,3 +38,5 @@ O projeto usa a URL do Supabase dedicado **Casa Milano CRM** e uma chave publish
 - Os antigos status Cliente novo e Em negociação são exibidos como Aguardando cliente. Pedido fechado usa a caixa Pagamento recebido para alternar entre pendente e pago. Não convertido / Follow-up organiza clientes para recontato.
 - A aba Importantes é uma visão dos clientes com `important=true` e motivo opcional; não duplica registros. A preferência de tema claro/escuro é local ao navegador.
 - Para migrar uma instalação anterior, aplique somente `supabase/migrations/20261219_client_priority_and_followup.sql`; a versão nova do esquema inicial é destinada a projetos vazios.
+
+Os responsáveis comerciais não precisam ter login: Priscila pode ser selecionada e filtrada como responsável utilizando a conta administradora da loja. O campo `responsible_name` representa esse vendedor sem conta, enquanto `seller_id` continua representando membros autenticados. Para atualizar um banco anterior, aplique também `supabase/migrations/20261219_responsible_name.sql`.

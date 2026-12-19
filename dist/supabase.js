@@ -68,11 +68,11 @@ export class SupabaseClientRepository{
  get org(){return this.auth.member.organization_id}
  get user(){return this.auth.member.user_id}
  get admin(){return this.auth.member.role==='admin'}
- toClient(r){return {id:r.id,name:r.name,phone:r.phone,interest:r.interest||'',orderNumber:r.order_number||'',status:normalizeStatus(r.status),important:r.important===true,attentionNote:r.attention_note||'',sellerId:r.seller_id||'',seller:this.auth.team.find(s=>s.user_id===r.seller_id)?.display_name||'',followupDate:r.followup_date||'',followupTime:r.followup_time?.slice(0,5)||'',reason:r.reason||'',notes:r.notes||'',createdAt:r.created_at,updatedAt:r.updated_at,lastContactAt:r.last_contact_at,demo:false}}
+ toClient(r){return {id:r.id,name:r.name,phone:r.phone,interest:r.interest||'',orderNumber:r.order_number||'',status:normalizeStatus(r.status),important:r.important===true,attentionNote:r.attention_note||'',sellerId:r.seller_id||'',responsibleName:r.responsible_name||'',seller:this.auth.team.find(s=>s.user_id===r.seller_id)?.display_name||r.responsible_name||'',followupDate:r.followup_date||'',followupTime:r.followup_time?.slice(0,5)||'',reason:r.reason||'',notes:r.notes||'',createdAt:r.created_at,updatedAt:r.updated_at,lastContactAt:r.last_contact_at,demo:false}}
  async list(){
   const result=[];for(let offset=0;;offset+=500){const batch=await this.auth.api('crm_clients?select=*&organization_id=eq.'+encodeURIComponent(this.org)+'&order=updated_at.desc,id.asc&limit=500&offset='+offset);result.push(...batch.map(r=>this.toClient(r)));if(batch.length<500)break}return result
  }
- payload(c){return {name:c.name,phone:normalizePhone(c.phone),interest:c.interest||null,order_number:c.orderNumber||null,status:normalizeStatus(c.status),important:c.important===true,attention_note:c.attentionNote||null,seller_id:this.admin?(c.sellerId||null):this.user,followup_date:c.followupDate||null,followup_time:c.followupTime||null,reason:c.reason||null,notes:c.notes||null,last_contact_at:c.lastContactAt||null}}
+ payload(c){return {name:c.name,phone:normalizePhone(c.phone),interest:c.interest||null,order_number:c.orderNumber||null,status:normalizeStatus(c.status),important:c.important===true,attention_note:c.attentionNote||null,seller_id:this.admin?(c.sellerId||null):this.user,responsible_name:this.admin&&!c.sellerId?(c.responsibleName||null):null,followup_date:c.followupDate||null,followup_time:c.followupTime||null,reason:c.reason||null,notes:c.notes||null,last_contact_at:c.lastContactAt||null}}
  async upsert(c){
   const existing=await this.auth.api('crm_clients?select=id&organization_id=eq.'+encodeURIComponent(this.org)+'&id=eq.'+encodeURIComponent(c.id));
   const p=this.payload(c);

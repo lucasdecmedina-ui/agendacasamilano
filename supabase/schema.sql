@@ -29,6 +29,7 @@ create table public.crm_clients (
  important boolean not null default false,
  attention_note text check(length(attention_note) <= 250),
  seller_id uuid,
+ responsible_name text check(length(trim(responsible_name)) between 1 and 100),
  followup_date date,
  followup_time time,
  reason text check(length(reason) <= 180),
@@ -64,8 +65,8 @@ alter table public.crm_members enable row level security;
 alter table public.crm_clients enable row level security;
 revoke all on public.crm_organizations,public.crm_members,public.crm_clients from public,anon,authenticated;
 grant select on public.crm_organizations,public.crm_members,public.crm_clients to authenticated;
-grant insert (id,organization_id,name,phone,interest,order_number,status,important,attention_note,seller_id,followup_date,followup_time,reason,notes,last_contact_at) on public.crm_clients to authenticated;
-grant update (name,phone,interest,order_number,status,important,attention_note,seller_id,followup_date,followup_time,reason,notes,last_contact_at) on public.crm_clients to authenticated;
+grant insert (id,organization_id,name,phone,interest,order_number,status,important,attention_note,seller_id,responsible_name,followup_date,followup_time,reason,notes,last_contact_at) on public.crm_clients to authenticated;
+grant update (name,phone,interest,order_number,status,important,attention_note,seller_id,responsible_name,followup_date,followup_time,reason,notes,last_contact_at) on public.crm_clients to authenticated;
 grant delete on public.crm_clients to authenticated;
 create policy crm_org_read on public.crm_organizations for select to authenticated using(crm_private.is_member(id));
 create policy crm_members_read on public.crm_members for select to authenticated using(crm_private.is_member(organization_id));

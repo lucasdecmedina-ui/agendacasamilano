@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {normalizeStatus,normalizeClient,isOrder,paymentStatus,LocalClientRepository} from '../dist/repository.js';
+import {normalizeStatus,normalizeClient,isOrder,paymentStatus,LocalClientRepository,salesOptions,salesAssignment,salesKey} from '../dist/repository.js';
 import {supabaseConfig} from '../dist/supabase-config.js';
 import {SupabaseSession,SupabaseClientRepository,saveConfig,removeConfig,readConfig} from '../dist/supabase.js';
 const memory=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)}};
@@ -56,4 +56,15 @@ test('marcação de importante e motivo são compartilhados, sem afetar etapa ou
  assert.equal(repo.payload({...c,important:false}).important,false);
  const local=new LocalClientRepository();await local.replace([{...c,status:'negotiating'}]);let [saved]=await local.list();assert.equal(saved.status,'new');assert.equal(saved.important,true);
  await local.upsert({...saved,status:'followup',important:false});[saved]=await local.list();assert.equal(saved.status,'followup');assert.equal(saved.important,false);assert.equal(saved.attentionNote,'Atenção especial');
+});
+
+
+test('Priscila pode ser responsável com um único login, mantendo o vínculo existente de Lucas',()=>{
+ const team=[{...admin,display_name:'Lucas Medina'}];
+ const opts=salesOptions(team);assert.deepEqual(opts,[['admin-id','Lucas Medina'],['name:Priscila','Priscila']]);
+ const assignment=salesAssignment('name:Priscila',team);assert.equal(assignment.sellerId,'');assert.equal(assignment.responsibleName,'Priscila');assert.equal(salesKey(assignment,team),'name:Priscila');
+ const repo=new SupabaseClientRepository({member:admin,team});const payload=repo.payload({...fixture,...assignment,phone:fixture.phone});assert.equal(payload.seller_id,null);assert.equal(payload.responsible_name,'Priscila');
+ const c=repo.toClient({...fixture,...payload,seller_id:null});assert.equal(c.seller,'Priscila');assert.equal(c.responsibleName,'Priscila');assert.equal(salesKey(c,team),'name:Priscila');
+ assert.deepEqual(salesAssignment('admin-id',team),{sellerId:'admin-id',responsibleName:''});
+ const sellerRepo=new SupabaseClientRepository({member:{...seller,organization_id:'org-id'},team:[seller]});assert.equal(sellerRepo.payload({...fixture,...assignment}).responsible_name,null);
 });

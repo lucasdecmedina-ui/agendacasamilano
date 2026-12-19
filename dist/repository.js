@@ -6,6 +6,11 @@ export const normalizeStatus=s=>s==='negotiating'?'new':s;
 export const normalizeClient=c=>({...c,status:normalizeStatus(c.status),important:c.important===true,attentionNote:String(c.attentionNote||'')});
 export const isOrder=s=>s==='pending'||s==='completed';
 export const paymentStatus=paid=>paid?'completed':'pending';
+// Responsáveis comerciais podem existir sem conta de autenticação.
+export const standaloneSalespeople=['Priscila'];
+export function salesOptions(team){const members=(team||[]).filter(m=>m.active).map(m=>[m.user_id,m.display_name]);return [...members,...standaloneSalespeople.filter(n=>!members.some(([,label])=>label.toLocaleLowerCase('pt-BR')===n.toLocaleLowerCase('pt-BR'))).map(n=>['name:'+n,n])];}
+export function salesAssignment(key,team){const opt=salesOptions(team).find(([id])=>id===key);if(!opt)return {sellerId:'',responsibleName:''};return key.startsWith('name:')?{sellerId:'',responsibleName:opt[1]}:{sellerId:key,responsibleName:''};}
+export function salesKey(c,team){if(c?.sellerId)return c.sellerId;if(!c?.responsibleName)return '';return salesOptions(team).find(([,name])=>name.toLocaleLowerCase('pt-BR')===c.responsibleName.toLocaleLowerCase('pt-BR'))?.[0]||'name:'+c.responsibleName;}
 export const STORAGE_KEY='casamilano.crm.clients.v1';
 export const digits=v=>String(v??'').replace(/\D/g,'');
 export function normalizePhone(v){let p=digits(v);if(p.length===10||p.length===11)p='55'+p;return p}
