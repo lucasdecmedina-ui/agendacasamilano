@@ -2,6 +2,8 @@ import {repository,setRepository,LocalClientRepository,statuses,digits,normalize
 import {readConfig,saveConfig,removeConfig,SupabaseSession,SupabaseClientRepository,SessionExpired} from './supabase.js';
 const $=s=>document.querySelector(s);
 const icons={
+ moon:'<path d="M20.9 13.2A9 9 0 0 1 10.8 3.1a9 9 0 1 0 10.1 10.1Z"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
  logout:'<path d="M10 17l5-5-5-5m5 5H3M15 3h5v18h-5"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M16 3.5a4 4 0 0 1 0 8M22 21v-2a4 4 0 0 0-3-3.9"/><circle cx="10" cy="7" r="4"/>',
  calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 15h2m4 0h2m-8 3h2"/>',
@@ -23,6 +25,9 @@ const parseDate=s=>new Date(s+'T12:00:00');
 const formatDate=s=>s?parseDate(s).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):'—';
 const dateLabel=s=>s===localDate()?'Hoje':s===shiftDate(1)?'Amanhã':s===shiftDate(-1)?'Ontem':formatDate(s);
 const phoneDisplay=p=>{let d=digits(p);if(d.startsWith('55')&&d.length>=12)d=d.slice(2);return d.length===11?'('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7):d.length===10?'('+d.slice(0,2)+') '+d.slice(2,6)+'-'+d.slice(6):p||'Número fictício'};
+const isDark=()=>document.documentElement.dataset.theme==='dark';
+function setTheme(dark){document.documentElement.dataset.theme=dark?'dark':'light';try{localStorage.setItem('cm.crm.theme',dark?'dark':'light')}catch{}document.querySelectorAll('.theme-toggle').forEach(b=>{b.setAttribute('aria-pressed',String(dark));b.setAttribute('aria-label',dark?'Ativar modo claro':'Ativar modo escuro');b.title=dark?'Modo claro':'Modo escuro';b.innerHTML=icon(dark?'sun':'moon');fillIcons(b)})}
+try{setTheme(localStorage.getItem('cm.crm.theme')==='dark')}catch{}
 const badge=s=>'<span class="status s-'+s+'">'+esc(statuses[s]||s)+'</span>';
 let clients=[],view='inicio',search='',filter='all',seller='all',agendaFilter='all',selectedDate='',month=new Date(),editing=null,scheduling=null,deleting=null,toastTimer,lastDate=localDate();
 let config=null,auth=null,remoteActive=false,refreshing=false;
@@ -82,6 +87,7 @@ $('#client-form').addEventListener('submit',async e=>{e.preventDefault();const f
 $('#schedule-form').addEventListener('submit',async e=>{e.preventDefault();const c=find(scheduling),f=e.currentTarget.elements;if(!c)return;try{await repository.upsert({...c,followupDate:f.date.value,followupTime:f.time.value,reason:f.reason.value.trim()});$('#reschedule').close();await refresh();toast('Retorno agendado.')}catch(err){toast(err.message,true)}});
 $('#confirm-delete').addEventListener('click',async()=>{try{await repository.remove(deleting);$('#confirm').close();await refresh();toast('Cliente excluído.')}catch(err){toast(err.message,true)}});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-action],[data-view],[data-close]');if(!b)return;if(b.dataset.close){$('#'+b.dataset.close).close();return}if(b.dataset.view){if(b.dataset.view==='clientes'){filter='all';search='';seller='all'}if(b.dataset.view==='agenda'){agendaFilter='all';selectedDate=''}go(b.dataset.view);return}const a=b.dataset.action,c=find(b.dataset.id),v=b.dataset.val;try{switch(a){
+ case 'theme':setTheme(!isDark());break;
  case 'new':openEditor();break;case 'new-status':openEditor(null,v);break;case 'detail':openDetail(c);break;case 'edit':openEditor(c);break;case 'schedule':schedule(c);break;case 'done':await done(c);break;
  case 'demo-wa':toast('Este é um cliente fictício. Cadastre um número real para abrir o WhatsApp.');break;
  case 'delete':if(!admin())break;deleting=c.id;$('#detail').close();$('#confirm-text').textContent='Excluir '+c.name+' e seus dados de atendimento? Esta ação não pode ser desfeita.';$('#confirm').showModal();break;
